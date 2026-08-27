@@ -43,7 +43,14 @@ function App() {
     try {
       const bridge = window.researchBridge
       if (!bridge) throw new Error('Desktop bridge is unavailable. Start the Electron application.')
-      const result = await bridge.runProvider({ provider, prompt: `${starterPrompt}\n\nOperator instruction: ${input}` })
+      const sessionContext = transcript
+        .filter((entry) => entry.role !== 'system')
+        .map((entry) => `${entry.role === 'operator' ? 'Operator' : 'Observation'}: ${entry.text}`)
+        .join('\n\n')
+      const result = await bridge.runProvider({
+        provider,
+        prompt: `${starterPrompt}\n\nSession transcript:\n${sessionContext || '(new session)'}\n\nOperator instruction: ${input}`,
+      })
       if (!result.ok) throw new Error(result.error || 'Provider returned no result.')
       setTranscript((entries) => [...entries, { role: 'assistant', text: result.output, time: now() }])
     } catch (error) {
