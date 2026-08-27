@@ -1,0 +1,6 @@
+html, body, #root { width: 100%; height: 100%; margin: 0; }
+body { overflow: hidden; }
+::selection { background: #31536a; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #3a4048; }
+::-webkit-scrollbar-track { background: transparent; }
