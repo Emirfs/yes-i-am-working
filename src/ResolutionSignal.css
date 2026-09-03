@@ -1,0 +1,45 @@
+.terminal .signal-label {
+  color: #69737d;
+  font-size: 9px;
+  letter-spacing: .12em;
+}
+
+.terminal .signal-trigger {
+  align-self: flex-start;
+  margin-left: auto;
+  padding: 1px 5px;
+  border: 1px solid #34414a;
+  border-radius: 2px;
+  color: #7f9aa4;
+  background: #11171b;
+  font: 9px Consolas, monospace;
+  letter-spacing: .1em;
+  cursor: pointer;
+}
+
+.terminal .signal-trigger:hover {
+  border-color: #5c8491;
+  color: #b9d2d8;
+}
+
+.terminal .signal-trigger.requested {
+  border-color: #7aa6b3;
+  color: #d3e7eb;
+  box-shadow: 0 0 0 2px #6ea4b322, 0 0 14px #65a5b42b;
+}
+
+.terminal .signal-trigger:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.terminal .signal-output {
+  display: inline-block;
+  flex: 0 0 34px;
+  width: 34px;
+  padding: 0 2px;
+  border-bottom: 1px solid #39434c;
+  color: #9eb9c2;
+  font: 11px Consolas, monospace;
+  text-align: center;
+}
