@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "description": "A local AI research workbench powered by subscription-authenticated CLI providers.",
+  "license": "Apache-2.0",
   "main": "electron/main.cjs",
   "type": "module",
   "scripts": {
