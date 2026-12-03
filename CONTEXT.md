@@ -38,7 +38,7 @@ Dal: `main`. Son commit 2026-09-03 (gitignore duzeni).
 | `src/characterData.ts`, `aiCharacterOptions.ts` | Karakter ve saglayici secenek tanimlari |
 | `src/*.css` | Tezgah, okunabilirlik, profil ve cozunurluk stilleri |
 | `vite.config.ts`, `tsconfig*.json` | Derleme yapilandirmasi |
-| `docs/workbench-preview.png` | Arayuz onizlemesi |
+| `docs/images/` | README ekran goruntuleri (Vite renderer, headless tarayici) |
 | `dist/` | Uretilen renderer ciktisi — commitlenmez |
 | `AGENTS.md` / `CLAUDE.md` | Depo calisma kurallari |
 
