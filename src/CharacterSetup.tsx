@@ -12,12 +12,12 @@ const steps: readonly { id: SetupStep; label: string }[] = [
 const randomFrom = <T,>(items: readonly T[]) => items[Math.floor(Math.random() * items.length)]
 
 interface Props {
-  draft: CharacterDraft; options: CharacterOptionSet | null; generating: boolean; generationError: string
+  draft: CharacterDraft; options: CharacterOptionSet | null; generating: boolean; generationError: string; initialStep?: number
   onChange: (draft: CharacterDraft) => void; onGenerate: () => Promise<boolean>; onConfirm: () => void
 }
 
-export function CharacterSetup({ draft, options, generating, generationError, onChange, onGenerate, onConfirm }: Props) {
-  const [stepIndex, setStepIndex] = useState(0)
+export function CharacterSetup({ draft, options, generating, generationError, initialStep = 0, onChange, onGenerate, onConfirm }: Props) {
+  const [stepIndex, setStepIndex] = useState(initialStep)
   const step = steps[stepIndex]
   const category: CharacterOptionCategory | null = step.id === 'identity' || step.id === 'experience' ? null : step.id
   const complete = Boolean(draft.name.trim() && draft.archetype && draft.origin && draft.aptitude && draft.flaw && draft.bond && draft.ambition)

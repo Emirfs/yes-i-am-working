@@ -1,31 +1,21 @@
-.observation-content p {
-  margin: 9px 0 0;
-  color: #d7dfdc;
-  font: 14px/1.72 Consolas, "Cascadia Mono", "Courier New", monospace;
-  white-space: pre-wrap;
-}
-
-.observation-content h2 {
-  margin: 12px 0 5px;
-  color: #ecf3ef;
-  font: 600 13px/1.4 Consolas, "Cascadia Mono", monospace;
-}
-
+/* Narration reads like a rendered Markdown note: a reading serif, a comfortable measure. */
+.observation-content { color: #dde2ea; font: 16px/1.72 var(--font-read); }
+.observation-content p { margin: 10px 0 0; white-space: pre-wrap; overflow-wrap: break-word; }
+.observation-content h2 { margin: 12px 0 2px; color: #f1f3f7; font: 600 18px/1.35 var(--font-read); }
 .observation-content blockquote {
-  margin: 10px 0 2px;
-  padding: 8px 12px;
-  border-left: 2px solid #587b82;
-  color: #b9c8c5;
-  background: #0b1215;
-  font: 12px/1.6 Consolas, monospace;
+  margin: 12px 0 0;
+  padding: 2px 0 2px 16px;
+  border-left: 3px solid #4a5568;
+  color: #c4ccd8;
+  font-style: italic;
   white-space: pre-wrap;
 }
-
 .observation-content .resolution {
-  margin: 9px 0 4px;
-  padding: 7px 9px;
-  border-left: 2px solid #c9a66b;
-  color: #d8bd8f;
-  background: #18140e;
-  font: 11px/1.55 Consolas, monospace;
+  margin: 12px 0 2px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--calibration);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: #221c13;
+  color: #efd5aa;
+  font: 600 13.5px/1.55 var(--font-ui);
 }
