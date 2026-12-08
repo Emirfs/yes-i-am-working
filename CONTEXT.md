@@ -19,7 +19,7 @@ credentials. No API keys are needed.
 | `npm run dev:web` | Renderer only, in the browser |
 | `npm run build` | `tsc -b` + Vite production build into `dist/` |
 | `npm start` | Runs Electron against the built `dist/` |
-| `npm test` | Unit tests (`node --test tests/`) |
+| `npm test` | Unit tests (`node --test tests/*.test.ts`) |
 | `npm run smoke` | Electron smoke test against the built `dist/` |
 | `npm run lint` | oxlint |
 
