@@ -2,7 +2,7 @@
 .workbench {
   height: 100vh;
   display: grid;
-  grid-template-rows: 34px 26px minmax(0, 1fr) 22px;
+  grid-template-rows: 34px 26px minmax(0, 1fr) 24px;
   background: var(--surface-0);
   overflow: hidden;
 }
@@ -319,11 +319,11 @@ kbd { display: inline-block; padding: 0 5px; border: 1px solid #5a4a30; border-b
 .statusbar { display: flex; align-items: center; gap: 14px; padding: 0 10px; background: #22334c; color: #c9d6ea; font-size: 11px; white-space: nowrap; overflow: hidden; }
 .statusbar .grow { flex: 1; }
 .statusbar .status-busy { color: #f3cd90; }
-.status-button { height: 22px; padding: 0 8px; border: 0; background: transparent; color: inherit; font-size: 11px; }
+.status-button { height: 24px; padding: 0 8px; border: 0; background: transparent; color: inherit; font-size: 11px; }
 .status-button:hover { background: #ffffff1a; }
 
 /* ───────── Focus layout: editor and terminal only ───────── */
-.layout-focus { grid-template-rows: 34px 0 minmax(0, 1fr) 22px; }
+.layout-focus { grid-template-rows: 34px 0 minmax(0, 1fr) 24px; }
 .layout-focus .menubar, .layout-focus .activitybar, .layout-focus .sidebar, .layout-focus .inspector { display: none; }
 .layout-focus .workspace { grid-template-columns: minmax(0, 1fr); }
 .layout-focus .terminal-line { max-width: 860px; margin: 0 auto; }
@@ -339,7 +339,7 @@ kbd { display: inline-block; padding: 0 5px; border: 1px solid #5a4a30; border-b
   .note, .note-view { padding-inline: 24px; }
 }
 @media (max-width: 720px) {
-  .workbench { grid-template-rows: 34px 0 minmax(0, 1fr) 22px; }
+  .workbench { grid-template-rows: 34px 0 minmax(0, 1fr) 24px; }
   .menubar, .title-copy span, .title-status { display: none; }
   .note-header { flex-direction: column; gap: 10px; }
   .terminal .prompt { display: none; }
