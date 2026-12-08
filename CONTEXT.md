@@ -1,65 +1,64 @@
-# yes-i-am-working — proje haritasi
-Durum: AKTIF
-Yigin: Electron + React 19 + TypeScript, Vite ile derlenir. Hedef: masaustu
-(Windows gelistirme ortami). Node.js 24 LTS veya uzeri.
+# yes-i-am-working — project map
 
-Gorunen yuzu bir AI arastirma ve kod analizi tezgahi olan masaustu uygulamasi.
-Altta ise secilen **yerel AI CLI'si** surukleyici bir Turkce metin anlatisi
-uretip surdurur.
+Status: active
+Stack: Electron 45 + React 19 + TypeScript 6, built with Vite 8. Target: desktop (developed on Windows).
+Node.js 24 or newer.
 
-Saglayici kimlik dogrulamasi kurulu CLI'nin kendi abonelik oturumuna aittir;
-uygulama saglayici kimlik bilgisi okumaz veya saklamaz. API anahtari gerekmez.
+A desktop app whose visible face is an AI research and code-analysis workbench. Underneath, the selected **local AI
+CLI** runs an immersive text adventure, narrated in Turkish.
 
-## SU AN
-Canli dosya: <DOLDURULACAK>
-Nerede kaldik: <DOLDURULACAK>
-Siradaki: - [ ] <DOLDURULACAK>
+Provider authentication belongs to the installed CLI's own subscription login; the app never reads or stores provider
+credentials. No API keys are needed.
 
-Dal: `main`. Son commit 2026-09-03 (gitignore duzeni).
+## Running
 
-## Calistirma
-| Komut | Ne yapar |
+| Command | What it does |
 |---|---|
-| `npm install` | Bagimliliklari kurar |
-| `npm run dev` | Vite + Electron'u birlikte baslatir (gelistirme) |
-| `npm run dev:web` | Yalnizca tarayici tarafi |
-| `npm run build` | `tsc -b` + Vite ile uretim derlemesi |
-| `npm start` | Derlenmis uygulamayi Electron ile calistirir |
+| `npm install` | Installs dependencies (the Electron binary download is approved in `allowScripts`) |
+| `npm run dev` | Vite + Electron together (development, `--dev`) |
+| `npm run dev:web` | Renderer only, in the browser |
+| `npm run build` | `tsc -b` + Vite production build into `dist/` |
+| `npm start` | Runs Electron against the built `dist/` |
+| `npm test` | Unit tests (`node --test tests/*.test.ts`) |
+| `npm run smoke` | Electron smoke test against the built `dist/` |
 | `npm run lint` | oxlint |
 
-## Dosyalar
-| Dosya | Is |
+CI (`.github/workflows/ci.yml`) runs lint, test, build and smoke on Windows for pull requests and pushes to `main`.
+
+## Files
+
+| File | Job |
 |---|---|
-| `electron/main.cjs` | Ana surec: izin verilenler listesindeki saglayici surecini calistirir, cevabi ayristirir |
-| `electron/preload.cjs` | Renderer'a acilan dar IPC koprusu |
-| `src/main.tsx`, `App.tsx` | React renderer girisi ve tezgah arayuzu |
-| `src/CharacterSetup.tsx` | Karakter/senaryo kurulum ekrani |
-| `src/ObservationContent.tsx` | Uretilen anlatinin gosterildigi govde |
-| `src/characterData.ts`, `aiCharacterOptions.ts` | Karakter ve saglayici secenek tanimlari |
-| `src/*.css` | Tezgah, okunabilirlik, profil ve cozunurluk stilleri |
-| `vite.config.ts`, `tsconfig*.json` | Derleme yapilandirmasi |
-| `docs/images/` | README ekran goruntuleri (Vite renderer, headless tarayici) |
-| `dist/` | Uretilen renderer ciktisi — commitlenmez |
-| `AGENTS.md` / `CLAUDE.md` | Depo calisma kurallari |
+| `electron/main.cjs` | Main process: window hardening, allow-listed provider processes, output parsing |
+| `electron/preload.cjs` | Narrow IPC bridge exposed to the renderer |
+| `src/main.tsx`, `App.tsx` | React renderer entry and the workbench UI |
+| `src/sessionPrompt.ts` | Game-master rules, world seeds, prompt assembly, transcript trimming |
+| `src/CharacterSetup.tsx` | Character/scenario setup screen |
+| `src/ObservationContent.tsx` | Renders the generated narration |
+| `src/characterData.ts`, `aiCharacterOptions.ts` | Character options and the AI option prompt/parser |
+| `src/*.css` | Workbench, readability, profile and resolution styles |
+| `scripts/smoke.cjs` | Smoke test for the built app |
+| `tests/` | Unit tests |
+| `vite.config.ts`, `tsconfig*.json` | Build configuration (relative `base`, build-only CSP) |
+| `docs/images/` | README screenshots (Vite renderer, headless browser) |
+| `dist/` | Generated renderer output — never committed |
+| `AGENTS.md` | Repository working rules |
 
-## Saglayicilar
-| Saglayici | Cagri sekli |
+## Providers
+
+| Provider | Invocation |
 |---|---|
-| OpenAI Codex CLI | `codex exec` |
-| Claude Code | print modu |
-| Google Antigravity | `agy` print modu |
+| OpenAI Codex CLI | `codex exec --json --sandbox read-only` |
+| Claude Code | `claude -p --output-format json --permission-mode plan` |
+| Google Antigravity | `agy --output-format stream-json --mode plan --sandbox` |
 
-En az bir saglayici CLI'si kurulu ve oturum acmis olmalidir.
+At least one provider CLI must be installed and signed in.
 
-## Bagimliliklar
-- React 19, Electron 40, Vite 8, TypeScript 6, oxlint.
-- Calisma zamaninda: `codex`, `claude` veya `agy` binary'lerinden en az biri.
+## Watch out
 
-## Dikkat
-- **Renderer'in dogrudan Node.js erisimi yoktur**; her sey `preload.cjs`
-  uzerindeki dar IPC koprusunden gecer.
-- Saglayici surecleri **kabuk olmadan** ve salt-okunur / plan / sandbox
-  modlarinda calistirilir. Bu kisit gevsetilmez.
-- Saglayici listesi izin verilenler listesidir; yeni bir CLI eklemek
-  `electron/main.cjs` icinde acik bir karardir.
-- `dist/` uretilen ciktidir, asla commitlenmez.
+- **The renderer has no direct Node.js access**; everything goes through the narrow IPC bridge in `preload.cjs`, and
+  the main process only answers IPC from the app's own page.
+- Provider processes run **without a shell** and in read-only / plan / sandbox modes. Do not loosen this.
+- The provider list is an allow-list; adding a CLI is an explicit decision in `electron/main.cjs`.
+- `maxPromptLength` in `src/sessionPrompt.ts` must match the limit in `electron/main.cjs`.
+- `dist/` is generated output and is never committed.

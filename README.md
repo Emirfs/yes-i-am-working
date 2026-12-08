@@ -6,7 +6,8 @@
 </p>
 
 <p align="center">
-  <img alt="Electron 40" src="https://img.shields.io/badge/Electron-40-47848F?logo=electron&logoColor=white">
+  <a href="https://github.com/Emirfs/yes-i-am-working/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Emirfs/yes-i-am-working/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Electron 45" src="https://img.shields.io/badge/Electron-45-47848F?logo=electron&logoColor=white">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white">
   <img alt="No API keys" src="https://img.shields.io/badge/API%20keys-none-success">
@@ -81,6 +82,8 @@ instead of freshly generated ones, and the transcript in the hero image is a sam
 - **Convincing camouflage.** IDE layout, terminal history with ↑/↓, `Ctrl+K` to jump to the prompt, a runtime inspector,
   status bar, and no game vocabulary in the window title, menus or saved data.
 - **Autosave.** The session lives in `localStorage`; *New session* rolls a fresh world.
+- **Long sessions keep going.** When the story outgrows the prompt budget, the opening observation and the most recent
+  turns are kept and the middle is dropped with a note that it is still canon, so a long campaign never hits the limit.
 
 ## How it works
 
@@ -96,8 +99,9 @@ flowchart LR
     MAIN -- "extracted final message" --> UI
 ```
 
-Each turn, the renderer assembles a prompt from four parts: the game-master rules, the persistent world seed, the
-binding character profile, and the session transcript plus your latest instruction. The Electron main process pipes
+Each turn, the renderer assembles a prompt from four parts (`src/sessionPrompt.ts`): the game-master rules, the
+persistent world seed, the binding character profile, and the session transcript (trimmed to fit) plus your latest
+instruction. The Electron main process pipes
 it to the selected CLI over stdin and parses the provider-specific output (Codex `item.completed` events, Antigravity
 `result` events, Claude JSON). If the reply contains `[[SIGNAL_REQUIRED]]`, the marker is stripped and the **CAL**
 button lights up; the next call carries your signal and asks the model to resolve the pending action.
@@ -108,15 +112,18 @@ Running other programs from a desktop app deserves care, so the bridge is intent
 
 - `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true` — the renderer has no Node.js access.
 - The renderer can only call `runProvider`; it cannot choose a binary or arguments. Providers are a fixed allow-list in
-  `electron/main.cjs`.
+  `electron/main.cjs`, and the main process only answers IPC from the app's own page.
 - Processes are spawned with `shell: false`, in the app's `userData` directory, and only in **read-only / plan /
-  sandbox** modes — the model can talk, not edit files.
+  sandbox** modes — the model can talk, not edit files. Running providers are killed when the app quits.
+- The built renderer has a strict Content-Security-Policy (no network, no inline scripts), and the window refuses
+  navigation and new windows.
 - Prompts are capped at 120,000 characters and provider runs time out after five minutes.
 
 ## Quick start
 
-Requirements: Node.js 24+ and at least one authenticated provider CLI (`codex`, `claude` or `agy`). The provider
-paths currently target Windows (`codex.exe`, `claude.exe`, `%LOCALAPPDATA%\agy\bin\agy.exe`).
+Requirements: Node.js 24+ and at least one authenticated provider CLI (`codex`, `claude` or `agy`). On Windows the
+app runs `codex.exe`, `claude.exe` and `%LOCALAPPDATA%\agy\bin\agy.exe`; on macOS and Linux it runs `codex`, `claude`
+and `agy` from your `PATH`.
 
 ```bash
 git clone https://github.com/Emirfs/yes-i-am-working.git
@@ -130,22 +137,29 @@ the eight steps and press **Start world**. Type your actions into the terminal. 
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Vite dev server + Electron window |
+| `npm run dev` | Vite dev server + Electron window (`--dev` points Electron at `localhost:5173`) |
 | `npm run dev:web` | Renderer only in the browser (UI work; the AI bridge is unavailable) |
 | `npm run build` | Type-check and build the renderer into `dist/` |
-| `npm start` | Run Electron against the built renderer |
+| `npm start` | Run Electron against the built renderer in `dist/` |
+| `npm test` | Unit tests for prompt assembly (`node --test`) |
+| `npm run smoke` | Start the built app in a hidden window and check the renderer, CSP and IPC bridge |
 | `npm run lint` | oxlint |
+
+CI runs lint, tests, build and the smoke test on Windows for every pull request.
 
 ## Project layout
 
 ```text
 electron/main.cjs          provider allow-list, process spawning, output parsing
 electron/preload.cjs       the single IPC method exposed to the renderer
-src/App.tsx                workbench UI, game-master prompt, turn loop, resolution signals
+scripts/smoke.cjs          Electron smoke test for the built app
+src/App.tsx                workbench UI, turn loop, resolution signals
+src/sessionPrompt.ts       game-master rules, world seeds, prompt assembly and transcript trimming
 src/CharacterSetup.tsx     eight-step subject synthesis
 src/aiCharacterOptions.ts  prompt + strict JSON parsing for AI-generated choices
 src/characterData.ts       built-in options, world tones, session pace, profile → prompt
 src/ObservationContent.tsx renders narration (headings, quotes, resolution callouts)
+tests/                     unit tests
 ```
 
 ## License
