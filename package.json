@@ -7,11 +7,12 @@
   "main": "electron/main.cjs",
   "type": "module",
   "scripts": {
-    "dev": "concurrently -k \"vite\" \"wait-on tcp:5173 && electron .\"",
+    "dev": "concurrently -k \"vite\" \"wait-on tcp:5173 && electron . --dev\"",
     "dev:web": "vite",
     "start": "electron .",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "smoke": "electron scripts/smoke.cjs",
     "preview": "vite preview"
   },
   "dependencies": {
