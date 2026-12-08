@@ -12,6 +12,7 @@
     "start": "electron .",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "test": "node --test tests/",
     "smoke": "electron scripts/smoke.cjs",
     "preview": "vite preview"
   },
