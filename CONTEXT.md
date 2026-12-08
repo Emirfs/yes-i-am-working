@@ -16,11 +16,12 @@ credentials. No API keys are needed.
 |---|---|
 | `npm install` | Installs dependencies (the Electron binary download is approved in `allowScripts`) |
 | `npm run dev` | Vite + Electron together (development, `--dev`) |
-| `npm run dev:web` | Renderer only, in the browser |
+| `npm run dev:web` | Renderer only, in the browser, port 5174 (`?demo=session`, `signal`, `setup` or `choices` loads a sample) |
 | `npm run build` | `tsc -b` + Vite production build into `dist/` |
 | `npm start` | Runs Electron against the built `dist/` |
 | `npm test` | Unit tests (`node --test tests/*.test.ts`) |
 | `npm run smoke` | Electron smoke test against the built `dist/` |
+| `npm run screenshots` | Regenerates `docs/images/` from Electron with the sample sessions |
 | `npm run lint` | oxlint |
 
 CI (`.github/workflows/ci.yml`) runs lint, test, build and smoke on Windows for pull requests and pushes to `main`.
@@ -35,12 +36,14 @@ CI (`.github/workflows/ci.yml`) runs lint, test, build and smoke on Windows for 
 | `src/sessionPrompt.ts` | Game-master rules, world seeds, prompt assembly, transcript trimming |
 | `src/CharacterSetup.tsx` | Character/scenario setup screen |
 | `src/ObservationContent.tsx` | Renders the generated narration |
-| `src/characterData.ts`, `aiCharacterOptions.ts` | Character options and the AI option prompt/parser |
-| `src/*.css` | Workbench, readability, profile and resolution styles |
+| `src/CalibrationGauge.tsx`, `DocumentViews.tsx` | Signal gauge; `context.json` and `sources.md` views |
+| `src/dev/demoSessions.ts` | Development-only sample sessions, never bundled |
+| `src/index.css` | Design tokens (colours, type stacks); `App.css` shell, `CharacterSetup.css` subject record |
 | `scripts/smoke.cjs` | Smoke test for the built app |
+| `scripts/screenshots.cjs` | README screenshots from Electron |
 | `tests/` | Unit tests |
 | `vite.config.ts`, `tsconfig*.json` | Build configuration (relative `base`, build-only CSP) |
-| `docs/images/` | README screenshots (Vite renderer, headless browser) |
+| `docs/images/` | README screenshots (`npm run screenshots`, real Electron window) |
 | `dist/` | Generated renderer output — never committed |
 | `AGENTS.md` | Repository working rules |
 

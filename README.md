@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/workbench-session.png" alt="The Yield Research workbench: an IDE-style window with an explorer, a live research note full of narrative 'model observations', a terminal prompt and a runtime inspector" width="900">
+  <img src="docs/images/workbench-session.png" alt="The Yield Research workbench: an IDE-style window with an explorer and outline, a Markdown preview of field observations, a terminal prompt and a runtime inspector with a calibration gauge" width="900">
 </p>
 
 ## The joke
@@ -23,9 +23,11 @@
 Every AI tool today looks the same: an editor, a file tree, a terminal, a panel that says *Provider active*, and a lot
 of confident text scrolling by. So here is one more.
 
-**Yield Research — Context Analysis Workbench** has all of it: menus, an explorer with `observations.md` and
-`context.json`, line numbers, a minimap, `PROBLEMS 0`, a `Secure local runtime` badge, gauges for *Session memory* and
-*Source confidence*, and a PowerShell prompt at the bottom waiting for your next *research instruction*.
+**Yield Research — Context Analysis Workbench** has all of it: menus, an explorer with `observations.md`,
+`context.json` and `sources.md`, an outline, editor tabs, `PROBLEMS 0`, a `Secure local runtime` badge, a context-window
+gauge, and a PowerShell prompt at the bottom waiting for your next *research instruction*. Unlike most props, the
+chrome works: the files open real views of the session, the outline jumps to each turn, and the gauge measures the
+actual prompt size.
 
 Under the hood it is a **persistent, impartial tabletop-style text adventure**, run by the AI coding CLI you already pay
 for. Your "research instructions" are your character's actions. The "model observations" are the game master
@@ -34,12 +36,12 @@ generate a *resolution signal* — which is a d20, but it would never call itsel
 
 | What a colleague sees | What is actually going on |
 |---|---|
-| Subject synthesis / profile calibration | Character creation |
-| `OPERATOR INPUT` | Your move |
-| `MODEL OBSERVATION` | The game master's narration |
-| `CAL` → `SIG 14` | A d20 roll (cryptographically fair) |
+| Subject record / profile calibration | Character creation |
+| `›` a line in the session log | Your move |
+| `Observation 03` in a Markdown preview | The game master's narration |
+| `CAL` → calibration gauge `14` | A d20 roll (cryptographically fair) |
 | `Çözümleme: 14 — …` (resolution) | The result of that roll |
-| Session memory 18% · Observation depth 42% | Pure set dressing |
+| `context.json` | The session state, worded like an analysis config |
 
 > [!NOTE]
 > It is a playful side project about how "productive" AI tooling looks from the outside. Please don't use it to
@@ -49,18 +51,26 @@ generate a *resolution signal* — which is a d20, but it would never call itsel
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/subject-setup.png" alt="Subject synthesis: identity record form with name, field name and recorded title"></td>
-    <td width="50%"><img src="docs/images/subject-choices.png" alt="Role record: choice cards, each with a capability and a cost"></td>
+    <td width="50%"><img src="docs/images/workbench-calibration.png" alt="The session waiting for a calibration signal: the CAL button and the inspector gauge are lit amber"></td>
+    <td width="50%"><img src="docs/images/workbench-focus.png" alt="Focus layout: only the note and the terminal, without explorer and inspector"></td>
   </tr>
   <tr>
-    <td><b>Subject synthesis.</b> Create an identity; the selected AI then writes choices tailored to it.</td>
+    <td><b>Calibration requested.</b> The one loud element: CAL and the 20-step gauge light up until you press it (or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>).</td>
+    <td><b>Focus layout.</b> <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> hides the side panels when you just want to read.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/subject-setup.png" alt="Subject record: identity form with name, field name and recorded title"></td>
+    <td><img src="docs/images/subject-choices.png" alt="Role record: choice cards, each with a capability and a cost"></td>
+  </tr>
+  <tr>
+    <td><b>Subject record.</b> Create an identity; the selected AI then writes choices tailored to it.</td>
     <td><b>Role record.</b> Every capability comes with a persistent cost. Eight steps from identity to protocol.</td>
   </tr>
 </table>
 
-<sub>Screenshots are from the real React renderer served by Vite in a headless browser. Because the browser has no
-Electron bridge to the AI CLIs, the session state was seeded: the choice cards show the built-in option catalogue
-instead of freshly generated ones, and the transcript in the hero image is a sample written for the screenshot.</sub>
+<sub>Screenshots come from the real Electron window (`npm run screenshots`). No AI provider is called for them: the
+app loads development-only sample sessions, so the choice cards show the built-in option catalogue and the session
+text is a sample written for the screenshots.</sub>
 
 ## Features
 
@@ -79,8 +89,10 @@ instead of freshly generated ones, and the transcript in the hero image is a sam
 - **Fair resolution signals.** The model decides when a check is needed (`[[SIGNAL_REQUIRED]]`); the app — not the
   model — generates the number with `crypto.getRandomValues` and rejection sampling, so the d20 has no modulo bias and
   the model is told never to re-roll it.
-- **Convincing camouflage.** IDE layout, terminal history with ↑/↓, `Ctrl+K` to jump to the prompt, a runtime inspector,
-  status bar, and no game vocabulary in the window title, menus or saved data.
+- **Convincing camouflage.** A working IDE layout: explorer, outline, tabs, terminal history with ↑/↓, `Ctrl+K` to jump
+  to the prompt, a runtime inspector and a status bar, with no game vocabulary in the window title, menus or saved data.
+- **Readable narration.** Observations render like a Markdown preview in a reading serif; a focus layout
+  (`Ctrl+Shift+F`) hides the side panels.
 - **Autosave.** The session lives in `localStorage`; *New session* rolls a fresh world.
 - **Long sessions keep going.** When the story outgrows the prompt budget, the opening observation and the most recent
   turns are kept and the middle is dropped with a note that it is still canon, so a long campaign never hits the limit.
@@ -138,11 +150,12 @@ the eight steps and press **Start world**. Type your actions into the terminal. 
 | Command | What it does |
 |---|---|
 | `npm run dev` | Vite dev server + Electron window (`--dev` points Electron at `localhost:5173`) |
-| `npm run dev:web` | Renderer only in the browser (UI work; the AI bridge is unavailable) |
+| `npm run dev:web` | Renderer only in the browser on port 5174 (UI work; the AI bridge is unavailable). Add `?demo=session`, `signal`, `setup` or `choices` for a sample session |
 | `npm run build` | Type-check and build the renderer into `dist/` |
 | `npm start` | Run Electron against the built renderer in `dist/` |
 | `npm test` | Unit tests for prompt assembly (`node --test`) |
 | `npm run smoke` | Start the built app in a hidden window and check the renderer, CSP and IPC bridge |
+| `npm run screenshots` | Regenerate `docs/images/` from the real Electron window with the sample sessions |
 | `npm run lint` | oxlint |
 
 CI runs lint, tests, build and the smoke test on Windows for every pull request.
@@ -159,6 +172,11 @@ src/CharacterSetup.tsx     eight-step subject synthesis
 src/aiCharacterOptions.ts  prompt + strict JSON parsing for AI-generated choices
 src/characterData.ts       built-in options, world tones, session pace, profile → prompt
 src/ObservationContent.tsx renders narration (headings, quotes, resolution callouts)
+src/CalibrationGauge.tsx   the 20-step signal readout in the inspector
+src/DocumentViews.tsx      context.json and sources.md views
+src/dev/demoSessions.ts    development-only sample sessions (?demo=…), never bundled into builds
+src/index.css              design tokens: colours, type stacks
+scripts/screenshots.cjs    README screenshots from Electron
 tests/                     unit tests
 ```
 
